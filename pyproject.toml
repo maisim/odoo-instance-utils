@@ -64,4 +64,9 @@ where = ["."]
 include = ["odoo_instance_utils*"]
 
 [tool.setuptools_scm]
+# The version comes from the tags: a tagged commit builds exactly its tag's version, and a commit
+# after one builds the next version with a `.devN` suffix. Without this the suffix carries a local
+# segment (`0.5.1.dev6+g6cb63bb`), which no package index accepts — the build succeeds and the
+# upload is the step that fails.
+local_scheme = "no-local-version"
 
