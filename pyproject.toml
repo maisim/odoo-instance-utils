@@ -29,6 +29,11 @@ odoo-instance = "odoo_instance_utils.cli.cli:main"
 
 [dependency-groups]
 dev = [
+    # The suite drives the CLI, which lives behind the `cli` extra: without `click` the two
+    # command-level test modules cannot even be collected, and `uv sync` alone has to be enough
+    # for `uv run pytest` to work. Naming the extra rather than repeating its contents keeps the
+    # two lists from drifting apart.
+    "odoo-instance-utils[cli]",
     "pytest",
     "pre-commit",
     "ruff",
