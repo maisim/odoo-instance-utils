@@ -67,8 +67,8 @@ def entity_key(slug: str, xmlid: str, namespace: str = "") -> str:
     A policy names what it owns by slug; an instance holds what was created,
     under the xmlid of whichever module owns it. Passing *namespace* bridges
     the two, so a policy declaring ``slug="direction"`` with
-    ``namespace="odoo_foundry"`` matches a live role whose xmlid is
-    ``odoo_foundry.direction``.
+    ``namespace="example"`` matches a live role whose xmlid is
+    ``example.direction``.
 
     + slug: local name of an entry the configuration owns, or ``""``.
     + xmlid: fully-qualified name of an entry another module owns, or ``""``.

@@ -15,7 +15,7 @@
 # and nothing says so until an install fails.
 #
 # Consumers install the published wheel from:
-#   https://gitlab.ogesta.fr/api/v4/projects/${CI_PROJECT_ID}/packages/pypi/simple
+#   ${CI_SERVER_URL}/api/v4/projects/${CI_PROJECT_ID}/packages/pypi/simple
 #
 # A CI_JOB_TOKEN is sufficient to publish into the *current* project's
 # package registry.

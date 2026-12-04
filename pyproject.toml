@@ -9,7 +9,7 @@ description = "CLI utilities for auditing and managing Odoo instances"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Simon Maillard", email = "simon@ogesta.fr" }]
-requires-python = ">=3.7"
+requires-python = ">=3.10,<4.0"
 dependencies = [
     "pyyaml",
 ]
@@ -22,6 +22,7 @@ repository = "https://github.com/maisim/odoo-instance-utils"
 cli = [
     "click",
     "click-odoo",
+    "click-odoo-contrib",
 ]
 
 [project.scripts]

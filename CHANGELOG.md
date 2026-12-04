@@ -1,3 +1,14 @@
+## v0.6.0 (2026-12-04)
+
+### Feat
+
+- **db**: backup, restore, inspect a database and reset its admin password
+- install `click-odoo-contrib` with the `cli` extra
+
+### Fix
+
+- **ci**: publish on tag pushes only, so a GitHub Release does not publish twice
+
 ## v0.5.0 (2026-07-06)
 
 ### Feat
