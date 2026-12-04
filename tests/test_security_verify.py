@@ -179,20 +179,20 @@ class TestRoles:
         # creating module gave it. Without being told the owning module there
         # is nothing to bridge the two, so they are reported.
         expected = SecurityConfig(roles=(RoleSpec(name="D", slug="d", groups=("g",)),))
-        live = SecurityConfig(roles=(RoleSpec(name="D", xmlid="odoo_foundry.d", groups=("g",)),))
+        live = SecurityConfig(roles=(RoleSpec(name="D", xmlid="example.d", groups=("g",)),))
         issues = diff_security_config(expected, live)
         assert has(issues, "declared but missing from the instance")
 
     def test_namespace_bridges_policy_slugs_and_live_xmlids(self):
         # The same comparison, told which module owns the slug-based entries.
         expected = SecurityConfig(roles=(RoleSpec(name="D", slug="d", groups=("g",)),))
-        live = SecurityConfig(roles=(RoleSpec(name="D", xmlid="odoo_foundry.d", groups=("g",)),))
-        assert diff_security_config(expected, live, namespace="odoo_foundry") == []
+        live = SecurityConfig(roles=(RoleSpec(name="D", xmlid="example.d", groups=("g",)),))
+        assert diff_security_config(expected, live, namespace="example") == []
 
     def test_namespace_is_folded_into_reported_identities(self):
         expected = SecurityConfig(roles=(RoleSpec(name="D", slug="d", groups=("g",)),))
-        issues = diff_security_config(expected, SecurityConfig(), namespace="odoo_foundry")
-        assert has(issues, "'odoo_foundry.d'")
+        issues = diff_security_config(expected, SecurityConfig(), namespace="example")
+        assert has(issues, "'example.d'")
 
 
 class TestLocks:

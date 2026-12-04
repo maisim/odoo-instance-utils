@@ -1,16 +1,36 @@
+# GitLab CI/CD pipeline.
+#
+# Stages:
+#   * quality -- pre-commit (ruff, mypy, ...)
+#   * test    -- pytest
+#   * build   -- produce sdist + wheel into dist/
+#   * publish -- upload to the project's PyPI registry
+#                (every push to the default branch publishes the version
+#                derived from the tags; tagged commits publish the literal
+#                version)
+#
+# The version is read from the git tags, so `build` asks for the full history
+# (`GIT_DEPTH: 0`). GitLab clones are shallow by default, and a shallow clone
+# carries no tag: it builds `0.1.dev1`, with a local segment no index accepts,
+# and nothing says so until an install fails.
+#
+# Consumers install the published wheel from:
+#   ${CI_SERVER_URL}/api/v4/projects/${CI_PROJECT_ID}/packages/pypi/simple
+#
+# A CI_JOB_TOKEN is sufficient to publish into the *current* project's
+# package registry.
+
 image: python:3.12
 
 stages:
   - quality
   - test
+  - build
   - publish
 
 variables:
   UV_CACHE_DIR: .uv-cache
   UV_LINK_MODE: copy
-  UV_PUBLISH_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi"  
-  UV_PUBLISH_USERNAME: "gitlab-ci-token"  
-  UV_PUBLISH_PASSWORD: "${CI_JOB_TOKEN}"
 
 .install: &install
   before_script:
@@ -42,15 +62,36 @@ test:
   script:
     - uv run pytest tests/ -v
 
-publish:
-  stage: publish
+build:
+  stage: build
   tags: [docker]
+  variables:
+    # See the note at the top: without the tags there is no version.
+    GIT_DEPTH: "0"
   before_script:
     - pip install uv
   script:
-    - VERSION=$(git describe --exact-match --tags)
-    - uvx --from=toml-cli toml set --toml-path=pyproject.toml project.version $VERSION
     - uv build
-    - uv publish dist/*
+    - ls -la dist/
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+publish:
+  stage: publish
+  tags: [docker]
+  needs:
+    - job: build
+      artifacts: true
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+    - if: "$CI_COMMIT_TAG"
+  before_script:
+    - pip install uv
+  script:
+    - uv publish
+      --publish-url "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi"
+      --username gitlab-ci-token
+      --password "${CI_JOB_TOKEN}"
+      dist/*

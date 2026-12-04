@@ -9,7 +9,7 @@ description = "CLI utilities for auditing and managing Odoo instances"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Simon Maillard", email = "simon@ogesta.fr" }]
-requires-python = ">=3.7"
+requires-python = ">=3.10,<4.0"
 dependencies = [
     "pyyaml",
 ]
@@ -22,6 +22,7 @@ repository = "https://github.com/maisim/odoo-instance-utils"
 cli = [
     "click",
     "click-odoo",
+    "click-odoo-contrib",
 ]
 
 [project.scripts]
@@ -29,6 +30,11 @@ odoo-instance = "odoo_instance_utils.cli.cli:main"
 
 [dependency-groups]
 dev = [
+    # The suite drives the CLI, which lives behind the `cli` extra: without `click` the two
+    # command-level test modules cannot even be collected, and `uv sync` alone has to be enough
+    # for `uv run pytest` to work. Naming the extra rather than repeating its contents keeps the
+    # two lists from drifting apart.
+    "odoo-instance-utils[cli]",
     "pytest",
     "pre-commit",
     "ruff",
@@ -64,4 +70,9 @@ where = ["."]
 include = ["odoo_instance_utils*"]
 
 [tool.setuptools_scm]
+# The version comes from the tags: a tagged commit builds exactly its tag's version, and a commit
+# after one builds the next version with a `.devN` suffix. Without this the suffix carries a local
+# segment (`0.5.1.dev6+g6cb63bb`), which no package index accepts — the build succeeds and the
+# upload is the step that fails.
+local_scheme = "no-local-version"
 
