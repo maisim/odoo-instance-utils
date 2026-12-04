@@ -164,11 +164,9 @@ pre-commit install
 
 ### Releasing
 
-This project uses [commitizen](https://commitizen-tools.github.io/commitizen/) with
-[Conventional Commits](https://www.conventionalcommits.org/) and
-[setuptools-scm](https://github.com/pypa/setuptools-scm) for versioning.
-
-Commits must follow the conventional format:
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/); the
+[commitizen](https://commitizen-tools.github.io/commitizen/) pre-commit hook checks the message
+format:
 
 ```
 feat: add addon export command
@@ -176,14 +174,19 @@ fix: handle missing manifest in list-addons
 refactor: extract addon resolution logic
 ```
 
-To create a release:
+Versions come from git tags through
+[setuptools-scm](https://github.com/pypa/setuptools-scm): there is no version field to edit. A
+tagged commit builds exactly its tag, and a commit after a tag builds the next `.devN` version.
+
+To release, update `CHANGELOG.md` in a pull request, merge it, then tag the merged commit and
+push the tag:
 
 ```bash
-cz bump                    # reads commits → bumps version → creates tag + CHANGELOG
-git push --follow-tags
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-The GitHub Actions workflow then builds and publishes the matching version to PyPI.
+The GitHub Actions workflow then builds the tagged commit and publishes it to PyPI.
 
 ### License
 
